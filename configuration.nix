@@ -8,6 +8,7 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      noctalia.nixosModules.default
     ];
 
   # Bootloader.
@@ -167,7 +168,20 @@
     cmake
     tuigreet
     python3
+    discord
+    jetbrains.idea
+    unzip
+    nodejs
+    rustc
+    cargo
+    rust-analyzer
+    rustfmt
+    clippy
   ];
+
+  fonts.packages = with pkgs; [
+  jetbrains-mono
+];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -205,6 +219,9 @@
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.swaylock = {};
+
+
+
   
   hardware.bluetooth.enable = true;
   services.upower.enable = true;
@@ -221,18 +238,22 @@
    #tunMode.enable = true;
   #};
 
-    programs.throne =
-    let
-      pkgs-from-pr = import (fetchTarball { # before copying, ensure the below revision hash is the latest in the PR
-        url = "https://github.com/NixOS/nixpkgs/archive/0cbdc25b4df6051689052125cb550485f09dfb59.tar.gz";
-        sha256 = "sha256:1791gf9cnsfkcfv2dg15yb4y5yb8nj8lzavm3j7a0c7x7h22cq35";
-      }) { inherit (pkgs.stdenv.hostPlatform) system; };
-    in
-    {
-      enable = true;
-      package = pkgs-from-pr.throne;
-      tunMode.enable = true; # if you need it
-    };
+  #  programs.throne =
+   # let
+     # pkgs-from-pr = import (fetchTarball { # before copying, ensure the below revision hash is the latest in the PR
+      # url = "https://github.com/NixOS/nixpkgs/archive/0cbdc25b4df6051689052125cb550485f09dfb59.tar.gz";
+       # sha256 = "sha256:1791gf9cnsfkcfv2dg15yb4y5yb8nj8lzavm3j7a0c7x7h22cq35";
+      #}) { inherit (pkgs.stdenv.hostPlatform) system; };
+    #in
+    #{
+     # enable = true;
+      #package = pkgs-from-pr.throne;
+      #tunMode.enable = true; # if you need it
+    #};
+
+  #HAPP
+  services.happ.enable = true;
+
 
 
   programs.nix-ld.enable = true;
@@ -265,6 +286,19 @@ fonts.fontconfig.enable = true;
     #};
   #})
 #];
+
+programs.obs-studio = {
+    enable = true;
+
+    plugins = with pkgs.obs-studio-plugins; [
+      wlrobs
+      obs-backgroundremoval
+      obs-pipewire-audio-capture
+      obs-vaapi #optional AMD hardware acceleration
+      obs-gstreamer
+      obs-vkcapture
+    ];
+  };
 
 
 
