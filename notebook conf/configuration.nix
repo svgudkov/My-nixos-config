@@ -295,14 +295,14 @@ systemd.services.powertop-auto-tune = {
 environment.etc."niri-power-refresh.sh" = {
   mode = "0755";
   text = ''
-    #!/usr/bin/env bash
+    #!${pkgs.bash}/bin/bash
     set -euo pipefail
 
     OUTPUT="eDP-1"           
     MODE_AC="2880x1800@120.001"  
     MODE_BAT="2880x1800@60.001"
 
-    AC_ONLINE=$(cat /sys/class/power_supply/AC*/online 2>/dev/null || echo 1)
+    AC_ONLINE=$(cat /sys/class/power_supply/ADP1/online 2>/dev/null || echo 1)
 
     if [ "$AC_ONLINE" = "1" ]; then
       ${pkgs.niri}/bin/niri msg output "$OUTPUT" mode "$MODE_AC"
