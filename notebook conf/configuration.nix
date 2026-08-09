@@ -42,6 +42,8 @@
    enable = true;
   };
 
+services.xserver.videoDrivers = [ "amdgpu" ];
+
 hardware.graphics = {
   enable = true;
   enable32Bit = true;
@@ -180,6 +182,7 @@ hardware.graphics = {
      rustfmt
      clippy
      powertop
+     rocmPackages.clr.icd
   ];
 
 
@@ -245,12 +248,14 @@ hardware.graphics = {
   hardware.xpadneo.enable = true;
 
   virtualisation.docker = {
-   enable = true;
-  };
+  enable = true;
+  enableOnBoot = false;   # не стартовать демон автоматически при загрузке
+};
 
   services.postgresql = {
    enable = true;
   };
+  systemd.services.postgresql.wantedBy = pkgs.lib.mkForce [ ];
 
   services.qbittorrent = {
    enable = true;
