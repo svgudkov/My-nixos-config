@@ -183,11 +183,17 @@ hardware.graphics = {
      clippy
      powertop
      rocmPackages.clr.icd
+     fd
   ];
 
 
   fonts.packages = with pkgs; [
     jetbrains-mono
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.fira-code
+    go-font
+    nerd-fonts.go-mono
+
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -332,6 +338,37 @@ systemd.user.timers.niri-power-refresh = {
     OnUnitActiveSec = "15s";
   };
 };
+
+nixpkgs.overlays = [
+  (final: prev: {
+    python313 = prev.python313.override {
+      packageOverrides = pyFinal: pyPrev: {
+        nanoemoji = pyPrev.nanoemoji.overrideAttrs (old: {
+          src = prev.fetchFromGitHub {
+            owner = "googlefonts";
+            repo = "nanoemoji";
+            rev = "refs/tags/v0.16.0";
+            hash = "sha256-FysyKC01XBnRiur5RR9fcsTxQqE8x0JJHSoe3q6JtKc=";
+          };
+        });
+        gftools = pyPrev.gftools.overrideAttrs (old: {
+          src = prev.fetchFromGitHub {
+            owner = "googlefonts";
+            repo = "gftools";
+            rev = "refs/tags/v0.9.998";
+            hash = "sha256-wR2X1IEeEbQpedAgA44Es7CE/yCOs3TJemMYuL15fWw="; # НЕ тот же, что у nanoemoji!
+          };
+        });
+      };
+    };
+
+    python313Packages = final.python313.pkgs;
+
+    jetbrains-mono = prev.jetbrains-mono.override {
+      python313Packages = final.python313Packages;
+    };
+  })
+];
 
 
 }
